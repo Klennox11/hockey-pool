@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070a">
+<title>Playoff Pool</title>
+<style>
+:root{
+  --bg:#05070a; --panel:#0b1016; --panel2:#0f1620; --line:#1c2733; --text:#e8eef5; --muted:#7d8b99; --dim:#4a5867;
+  --cyan:#33e1ff; --green:#3dff8f; --amber:#ffb020; --red:#ff5a6a; --gold:#ffd84d;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 var(--sans)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:12px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 0 14px;border-bottom:1px solid var(--line)}
+.logo{font:800 22px/1 var(--mono);letter-spacing:.06em;color:var(--cyan);text-shadow:0 0 14px rgba(51,225,255,.35)}
+.logo span{color:var(--text)}
+.weeknav{display:flex;align-items:center;gap:6px;font-family:var(--mono)}
+.weeknav button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;width:34px;height:34px;cursor:pointer}
+.weeknav button:disabled{opacity:.3;cursor:default}
+.weeklabel{min-width:150px;text-align:center;font-weight:700}
+.tolink{margin-left:auto;font:700 13px var(--mono);color:var(--gold);text-decoration:none;border:1px solid rgba(255,216,77,.35);border-radius:999px;padding:7px 12px}
+.pill{font:700 13px var(--mono);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);white-space:nowrap}
+.pill.live{color:var(--green);border-color:rgba(61,255,143,.4)}
+.pill.lock{color:var(--amber);border-color:rgba(255,176,32,.4)}
+.pill.final{color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:880px){.grid{grid-template-columns:1fr}.tolink{margin-left:0}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.card h2{margin:0 0 10px;font:700 12px var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+.card h2 em{font-style:normal;color:var(--dim);letter-spacing:.04em;text-transform:none}
+.span2{grid-column:1/-1}
+.note{color:var(--muted);font-size:13px}
+.banner{margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,176,32,.35);background:rgba(255,176,32,.07);color:#ffd9a0;font-size:14px}
+.banner.ok{border-color:rgba(61,255,143,.35);background:rgba(61,255,143,.06);color:#bff5d6}
+/* leaderboard */
+.lb-row{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center;padding:9px 6px;border-radius:8px;cursor:pointer}
+.lb-row:hover{background:var(--panel2)}
+.lb-row.you .name{color:var(--cyan)}
+.rank{font:800 16px var(--mono);color:var(--dim);text-align:center}
+.lb-row.first .rank{color:var(--gold)}
+.name{font-weight:700}
+.sub{font-size:12px;color:var(--muted)}
+.pts{font:800 22px var(--mono);text-align:right}
+.bar{grid-column:2/4;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1f8fff,var(--cyan));border-radius:3px}
+.lb-row.you .bar i{background:linear-gradient(90deg,#18c46e,var(--green))}
+.lb-roster{grid-column:1/-1;margin:4px 0 2px 38px}
+.mini{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.mini:last-child{border:0}
+/* roster cards */
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pc{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+.pc.live{border-color:rgba(61,255,143,.5);box-shadow:0 0 0 1px rgba(61,255,143,.15) inset}
+.pc .pn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .pp{font:800 24px var(--mono);grid-row:1/3;grid-column:2;align-self:center}
+.chip{display:inline-block;font:700 11px var(--mono);padding:1px 6px;border-radius:5px;margin-right:6px;vertical-align:1px}
+.t1{background:rgba(255,216,77,.15);color:var(--gold)} .t2{background:rgba(51,225,255,.13);color:var(--cyan)}
+.t3{background:rgba(61,255,143,.12);color:var(--green)} .t4{background:rgba(200,140,255,.14);color:#cfa2ff}
+.pc .st{grid-column:1/-1;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;margin-top:4px}
+.livetag{color:var(--green);font-weight:700}
+/* games + feed */
+.game{display:grid;grid-template-columns:1fr auto;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-family:var(--mono)}
+.game:last-child{border:0}
+.game .gs{font-size:12px;color:var(--muted);text-align:right}
+.game.live .gs{color:var(--green)}
+.feed div{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.feed div:last-child{border:0}
+.feed b{font-family:var(--mono);color:var(--green);min-width:28px}
+/* picker */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font:700 13px var(--mono)}
+.tab.on{border-color:var(--cyan);color:var(--cyan)}
+.tab .ok{color:var(--green)}
+.sortby{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.sortby button{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px}
+.sortby button.on{border-color:var(--amber);color:var(--amber)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:700 11px var(--mono);color:var(--muted);text-align:right;padding:6px;letter-spacing:.06em;position:sticky;top:0;background:var(--panel)}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td{padding:7px 6px;border-top:1px solid var(--line);text-align:right;font-family:var(--mono)}
+td:nth-child(2){font-family:var(--sans)}
+tr.pick{cursor:pointer}
+tr.pick:hover td{background:var(--panel2)}
+tr.sel td{background:rgba(51,225,255,.09)}
+tr.sel td:first-child{color:var(--cyan)}
+.many{color:var(--green);font-weight:700} .few{color:var(--dim)}
+.tablewrap{max-height:430px;overflow:auto;border-radius:8px}
+.savebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.save{background:var(--cyan);color:#001018;border:0;border-radius:9px;padding:10px 18px;font-weight:800;cursor:pointer}
+.save:disabled{background:var(--panel2);color:var(--dim);cursor:default}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:9px 14px;cursor:pointer;color:var(--muted)}
+.chosen{display:flex;flex-wrap:wrap;gap:6px}
+.chosen span{font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:3px 7px}
+.standings td:nth-child(2){font-weight:700}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;font-size:13px;color:var(--muted)}
+.rules b{color:var(--text)}
+.err{color:var(--red)}
+@media (max-width:600px){
+  .wrap{padding:10px 12px 90px}
+  th:nth-child(7),td:nth-child(7){display:none}
+  td,th{padding:7px 4px}
+  td:nth-child(2) .sub{display:none}
+  .tablewrap{max-height:none}
+  .savebar{position:sticky;bottom:0;background:var(--panel);padding:10px 0 6px;margin-bottom:-6px;z-index:2}
+  .sortby{margin-left:0}
+}
+.empty{color:var(--dim);font-size:14px;padding:6px 0}
+
+.stagebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}
+.stagebar button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;font:700 12px var(--mono)}
+.stagebar button.on{border-color:var(--gold);color:var(--gold)}
+.stagebar .roll{border-color:rgba(51,225,255,.4);color:var(--cyan)}
+.simnote{font-size:12px;color:var(--muted);margin-left:4px}
+.alive{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}
+.alive i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.alive i.out{background:var(--line)}
+.pc.out{opacity:.45}
+.pc.out .pn{text-decoration:line-through}
+.bracket{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;overflow-x:auto}
+.rcol h3{margin:0 0 8px;font:700 11px var(--mono);color:var(--muted);letter-spacing:.1em}
+.conf{font:700 11px var(--mono);color:var(--dim);margin:10px 0 6px;letter-spacing:.1em}
+.series{background:var(--panel2);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;font-family:var(--mono);font-size:13px}
+.series div{display:flex;justify-content:space-between;padding:5px 8px;gap:6px}
+.series div+div{border-top:1px solid var(--line)}
+.series .w{color:var(--green);font-weight:800}
+.series .l{color:var(--dim);text-decoration:line-through}
+.series .seed{color:var(--dim);font-size:11px;margin-right:6px}
+.series .mine{color:var(--gold)}
+.champ{font:800 15px var(--mono);color:var(--gold);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">PLAYOFF<span>POOL</span></div>
+    <a class="tolink" href="/" style="color:var(--cyan);border-color:rgba(51,225,255,.35)">‹ WEEKLY</a>
+    <div class="pill lock" id="status">PREVIEW · if the playoffs started today</div>
+  </header>
+  <div class="stagebar" id="stages"></div>
+  <div class="banner" id="banner">Preview: the 16 teams and matchups come from <b>today's real standings</b>. The games are <b>simulated</b> (fake results) so you can see how the pool works mid-playoffs. In April this page uses the real bracket and real games.</div>
+  <div class="grid">
+    <section class="card span2" id="pickcard" hidden>
+      <h2>Your playoff picks <em>one set for the whole playoffs · 2 per tier</em></h2>
+      <div class="tabs" id="tabs"></div>
+      <div class="tablewrap"><table id="picktable"></table></div>
+      <div class="savebar">
+        <button class="save" id="save" disabled>Save picks</button>
+        <button class="ghost" id="cancel" hidden>Cancel</button>
+        <span id="savemsg" class="note"></span>
+      </div>
+      <div class="chosen" id="chosen" style="margin-top:10px"></div>
+    </section>
+    <section class="card">
+      <h2>Leaderboard <em>● = players still alive</em></h2>
+      <div id="lb"></div>
+    </section>
+    <section class="card">
+      <h2>Your team <em id="teamhint"></em></h2>
+      <div id="team"></div>
+    </section>
+    <section class="card span2">
+      <h2>Bracket <em id="brackethint"></em></h2>
+      <div class="bracket" id="bracket"></div>
+    </section>
+    <section class="card span2">
+      <h2>Rules</h2>
+      <div class="rules">
+        <div><b>One set of picks</b> for the whole playoffs: 2 players from each of 4 tiers. Picks lock at the first playoff game.</div>
+        <div><b>The skill:</b> pick players whose teams go deep. A player on a Cup finalist can play 20+ games; a first-round exit plays 4–7.</div>
+        <div><b>Goal</b> 2 · <b>Assist</b> 1 · <b>Overtime</b> +1 · <b>Shorthanded</b> +1 (bonuses stack).</div>
+        <div><b>Eliminated</b> players stay on your team with the points they earned, but can't score any more.</div>
+        <div><b>Bots:</b> CHALK (best scorers) · DEEP RUN (best teams) · HOT HAND (last 2 weeks) · RANDOM.</div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+let S=null, stage="before", seed=1, tab=0, sortKey="rate", sel=new Set(), editing=false, openRow=null;
+const $=id=>document.getElementById(id);
+function h(tag, attrs, ...kids){
+  const e=document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){ if (k==="class") e.className=v; else if (k==="onclick") e.onclick=v; else if (v!==false&&v!=null) e.setAttribute(k,v); }
+  for (const k of kids.flat()) if (k!=null&&k!==false) e.append(k instanceof Node?k:document.createTextNode(String(k)));
+  return e;
+}
+async function load(){
+  const r=await fetch(`/api/playoffs?stage=${stage}&seed=${seed}`,{cache:"no-store"});
+  S=await r.json(); render();
+}
+const me=()=>S.entries.find(e=>e.kind==="you");
+function render(){ renderStages(); renderPicker(); renderBoard(); renderTeam(); renderBracket(); }
+function renderStages(){
+  const b=$("stages"); b.replaceChildren(h("span",{class:"simnote"},"SIMULATE:"));
+  S.stages.forEach(([k,l])=>b.append(h("button",{class:stage===k?"on":"", onclick:()=>{stage=k; load();}}, l)));
+  b.append(h("button",{class:"roll", onclick:()=>{seed=1+Math.floor(Math.random()*99999); load();}}, "🎲 new simulation"));
+}
+function renderPicker(){
+  const m=me(), card=$("pickcard");
+  const show=stage==="before" && (!m || editing);
+  card.hidden=!show; if (!show) return;
+  if (!sel.size && m) m.roster.forEach(r=>sel.add(r.id));
+  const tabs=$("tabs"); tabs.replaceChildren();
+  S.tiers.forEach((tier,k)=>{ const n=tier.filter(p=>sel.has(p.id)).length;
+    tabs.append(h("button",{class:"tab"+(k===tab?" on":""), onclick:()=>{tab=k; renderPicker();}}, `TIER ${k+1} `, h("span",{class:n===S.picks_per_tier?"ok":""}, `${n}/${S.picks_per_tier}`))); });
+  const sb=h("div",{class:"sortby"},"sort:");
+  [["rate","pts/gm"],["team_pct","team record"],["hot","last 2 wks"]].forEach(([k,l])=>sb.append(h("button",{class:sortKey===k?"on":"", onclick:()=>{sortKey=k; renderPicker();}}, l)));
+  tabs.append(sb);
+  const opp={}; (S.rounds[0]||[]).forEach(s=>{ opp[s.top]=s.bot; opp[s.bot]=s.top; });
+  const tier=[...S.tiers[tab]].sort((a,b)=>(b[sortKey]-a[sortKey])||(b.rate-a.rate));
+  const t=$("picktable"); t.replaceChildren(h("tr",{}, ...["","PLAYER","TEAM","SEED","ROUND 1","PTS/GM","LAST 2 WK"].map(x=>h("th",{},x))));
+  const here=S.tiers[tab].filter(p=>sel.has(p.id)).length;
+  tier.forEach(p=>{ const on=sel.has(p.id);
+    t.append(h("tr",{class:"pick"+(on?" sel":""), onclick:()=>{ if (on) sel.delete(p.id); else if (here<S.picks_per_tier) sel.add(p.id); else return ($("savemsg").textContent=`Tier ${tab+1} is full: tap a picked player to swap.`); renderPicker(); }},
+      h("td",{}, on?"●":"○"), h("td",{}, p.name, h("span",{class:"sub"},"  "+p.pos)), h("td",{}, p.team), h("td",{}, p.seed||""),
+      h("td",{}, "vs "+(opp[p.team]||"?")), h("td",{}, p.rate.toFixed(2)), h("td",{}, p.hot?p.hot.toFixed(2):"–"))); });
+  const all=S.tiers.flat(), total=S.tiers.length*S.picks_per_tier;
+  $("chosen").replaceChildren(...[...sel].map(id=>{ const p=all.find(x=>x.id===id); const k=S.tiers.findIndex(tt=>tt.some(x=>x.id===id)); return p?h("span",{}, h("b",{class:"chip t"+(k+1)},"T"+(k+1)), p.name):null; }));
+  const ok=sel.size===total && S.tiers.every(tt=>tt.filter(p=>sel.has(p.id)).length===S.picks_per_tier);
+  $("save").disabled=!ok; $("save").textContent=ok?"Save picks":`Pick ${total-sel.size} more`;
+  $("cancel").hidden=!(m&&editing);
+}
+$("save").onclick=async()=>{
+  $("save").disabled=true;
+  const r=await fetch("/api/playoff-picks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({picks:[...sel]})});
+  const d=await r.json();
+  if (!d.ok){ $("savemsg").textContent="Not saved: "+d.message; $("save").disabled=false; return; }
+  editing=false; sel.clear(); $("savemsg").textContent=""; load();
+};
+$("cancel").onclick=()=>{ editing=false; sel.clear(); render(); };
+function dots(e){ const d=h("span",{class:"alive"}); e.roster.forEach(r=>d.append(h("i",{class:r.alive?"":"out"}))); return d; }
+function renderBoard(){
+  const box=$("lb"); box.replaceChildren(); const max=Math.max(1,...S.entries.map(e=>e.pts));
+  S.entries.forEach(e=>{ const you=e.kind==="you";
+    const row=h("div",{class:"lb-row"+(you?" you":"")+(e.rank===1&&e.pts>0?" first":""), onclick:()=>{openRow=openRow===e.name?null:e.name; renderBoard();}},
+      h("div",{class:"rank"}, e.rank),
+      h("div",{}, h("div",{class:"name"}, e.name, dots(e)), h("div",{class:"sub"}, `${e.alive}/${e.roster.length} players alive` + (you?"":" · "+e.about))),
+      h("div",{class:"pts"}, e.pts), h("div",{class:"bar"}, h("i",{style:`width:${Math.round(100*e.pts/max)}%`})));
+    if (openRow===e.name){ const r=h("div",{class:"lb-roster"});
+      e.roster.forEach(p=>r.append(h("div",{class:"mini"}, h("span",{style:p.alive?"":"opacity:.45;text-decoration:line-through"}, h("b",{class:"chip t"+p.tier},"T"+p.tier), p.name, h("span",{class:"sub"}," "+p.team)), h("span",{}, `${p.pts} pts`))));
+      row.append(r); }
+    box.append(row); });
+  if (!me()) box.append(h("div",{class:"empty"}, "Make your picks above to join (choose \"Before puck drop\")."));
+}
+function renderTeam(){
+  const box=$("team"); box.replaceChildren(); const m=me(); $("teamhint").replaceChildren();
+  if (!m){ box.append(h("div",{class:"empty"}, stage==="before"?"No picks yet: pick above.":"No picks yet: go to \"Before puck drop\" to pick.")); return; }
+  if (stage==="before") $("teamhint").append(h("button",{class:"ghost",style:"padding:3px 10px;font-size:12px", onclick:()=>{editing=true; sel.clear(); m.roster.forEach(r=>sel.add(r.id)); render(); window.scrollTo({top:0,behavior:"smooth"});}}, "change picks"));
+  const g=h("div",{class:"roster"});
+  [...m.roster].sort((a,b)=>a.tier-b.tier||b.pts-a.pts).forEach(p=>{
+    const parts=[]; if (p.g) parts.push(`${p.g}G`); if (p.a) parts.push(`${p.a}A`); if (p.ot) parts.push(`OT+${p.ot}`); if (p.sh) parts.push(`SH+${p.sh}`);
+    g.append(h("div",{class:"pc"+(p.alive?"":" out")},
+      h("div",{class:"pn"}, h("b",{class:"chip t"+p.tier},"T"+p.tier), p.name),
+      h("div",{class:"pp",style:p.pts?"color:var(--green)":"color:var(--dim)"}, p.pts),
+      h("div",{class:"sub"}, `${p.team} ${p.seed||""} · ${parts.join(" ")||"no points yet"}`),
+      h("div",{class:"st"}, h("span",{class:p.alive?"livetag":""}, (p.alive?"● ":"✗ ")+(p.series||"")), h("span",{}, `${p.games} gp`)))); });
+  box.append(g);
+}
+function renderBracket(){
+  const box=$("bracket"); box.replaceChildren();
+  const mine=new Set((me()?.roster||[]).map(r=>r.team));
+  const names=["ROUND 1","ROUND 2","CONF. FINALS","STANLEY CUP FINAL"];
+  for (let k=0;k<4;k++){
+    const col=h("div",{class:"rcol"}, h("h3",{}, names[k])); const rnd=S.rounds[k];
+    if (!rnd){ col.append(h("div",{class:"empty"}, "TBD")); box.append(col); continue; }
+    let lastConf=null;
+    rnd.forEach(s=>{
+      if (s.conf!==lastConf && k<3){ col.append(h("div",{class:"conf"}, s.conf.toUpperCase())); lastConf=s.conf; }
+      const line=(t,seedLbl,w)=>{ const cls=s.winner?(s.winner===t?"w":"l"):""; return h("div",{class:cls}, h("span",{}, h("span",{class:"seed"}, seedLbl||""), h("span",{class:mine.has(t)?"mine":""}, t+(mine.has(t)?" ★":""))), h("span",{}, w)); };
+      col.append(h("div",{class:"series"}, line(s.top,s.top_seed,s.top_wins), line(s.bot,s.bot_seed,s.bot_wins)));
+    });
+    if (k===3 && S.champion) col.append(h("div",{class:"champ"}, "🏆 "+S.champion+" wins the Cup"));
+    box.append(col);
+  }
+  $("brackethint").textContent = mine.size ? "★ = your players' teams" : "";
+}
+load();
+</script>
+</body>
+</html>

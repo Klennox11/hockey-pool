@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import game
+from . import game, playoffs
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 YOU = "YOU"
@@ -41,6 +41,15 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path in ("/", "/index.html"):
                 return self._send(200, (WEB / "index.html").read_bytes(), "text/html; charset=utf-8")
+            if u.path in ("/playoffs", "/playoffs.html"):
+                return self._send(200, (WEB / "playoffs.html").read_bytes(), "text/html; charset=utf-8")
+            if u.path == "/api/playoffs":
+                q = parse_qs(u.query)
+                stage = q.get("stage", ["before"])[0]
+                if stage not in dict(playoffs.STAGES):
+                    stage = "before"
+                with _lock:
+                    return self._json(playoffs.view(stage, int(q.get("seed", ["1"])[0] or 1)))
             if u.path == "/api/state":
                 q = parse_qs(u.query)
                 monday = q.get("week", [game.monday_of(game.today())])[0]
@@ -71,6 +80,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}")
+            if u.path == "/api/playoff-picks":
+                with _lock:
+                    ok, msg = playoffs.set_picks([int(x) for x in body.get("picks", [])])
+                return self._json(dict(ok=ok, message=msg), 200 if ok else 400)
             if u.path == "/api/picks":
                 with _lock:
                     ok, msg = game.set_picks(str(body.get("week")), YOU, [int(x) for x in body.get("picks", [])])

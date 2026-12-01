@@ -23,14 +23,15 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px
 .weeknav button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;width:34px;height:34px;cursor:pointer}
 .weeknav button:disabled{opacity:.3;cursor:default}
 .weeklabel{min-width:150px;text-align:center;font-weight:700}
-.pill{margin-left:auto;font:700 13px var(--mono);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);white-space:nowrap}
+.tolink{margin-left:auto;font:700 13px var(--mono);color:var(--gold);text-decoration:none;border:1px solid rgba(255,216,77,.35);border-radius:999px;padding:7px 12px}
+.pill{font:700 13px var(--mono);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);white-space:nowrap}
 .pill.live{color:var(--green);border-color:rgba(61,255,143,.4)}
 .pill.lock{color:var(--amber);border-color:rgba(255,176,32,.4)}
 .pill.final{color:var(--muted)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.25}}
 .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-top:14px}
-@media (max-width:880px){.grid{grid-template-columns:1fr}.pill{margin-left:0}}
+@media (max-width:880px){.grid{grid-template-columns:1fr}.tolink{margin-left:0}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .card h2{margin:0 0 10px;font:700 12px var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
 .card h2 em{font-style:normal;color:var(--dim);letter-spacing:.04em;text-transform:none}
@@ -122,6 +123,7 @@ tr.sel td:first-child{color:var(--cyan)}
       <div class="weeklabel" id="weeklabel">…</div>
       <button id="next" aria-label="next week">▶</button>
     </div>
+    <a class="tolink" href="/playoffs">PLAYOFFS ›</a>
     <div class="pill" id="status">loading…</div>
   </header>
   <div id="banner"></div>

@@ -11,6 +11,13 @@ It runs on your own laptop. Your phone can use it too, on the same Wi-Fi.
   **GP WK** = how many games the player's team plays that week: more games, more chances.
 * Weekly finish earns season points: 10, 8, 6, 5, 4. Most season points in April = season champ.
 
+## Playoff pool (preview now, real in April)
+Open **PLAYOFFS** (top right, or `/playoffs`). One set of picks for the whole playoffs: 2 players from
+each of 4 tiers, players from the 16 playoff teams only. The skill is picking players whose teams go deep.
+Until April it's a **preview**: the bracket comes from today's real standings and the SIMULATE buttons
+play the playoffs out with fake games (🎲 for a new simulation). Bots: CHALK, DEEP RUN (best teams),
+HOT HAND, RANDOM.
+
 ## The bots
 | Bot | How it picks |
 |---|---|
